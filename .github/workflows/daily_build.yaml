@@ -62,6 +62,12 @@ jobs:
           echo "UefiDump.efi not found for EBBR, raising an error."
           exit 1
         fi
+    - name: Check for FfaComplianceTest.efi (EBBR)
+      run: |
+        if [ ! -e "bbr-acs/ebbr/scripts/edk2/Build/FfaComplianceTest/Default/DEBUG_GCC5/AARCH64/FfaComplianceTest.efi" ]; then
+          echo "FfaComplianceTest.efi not found for EBBR, raising an error."
+          exit 1
+        fi
     - name: Get required source codes and tools for SBBR
       run: |
         cd $GITHUB_WORKSPACE  # Go back to the root directory of the repository

@@ -1,0 +1,57 @@
+## @file
+#
+#  Copyright (c) 2026, Arm Ltd. All rights reserved.<BR>
+#
+#  This program and the accompanying materials are licensed and made available
+#  under the terms and conditions of the BSD License which accompanies this
+#  distribution.  The full text of the license may be found at
+#  http://opensource.org/licenses/bsd-license.php
+#
+#  THE PROGRAM IS DISTRIBUTED UNDER THE BSD LICENSE ON AN "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+#
+##
+#/*++
+#
+# Module Name:
+#
+#   FfaComplianceTest.inf
+#
+# Abstract:
+#
+#   Component description file for the EBBR FF-A compliance UEFI application.
+#
+#--*/
+
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = FfaComplianceTest
+  FILE_GUID                      = 79aa4e9a-271a-4ad0-90b0-82f05a74c713
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = FfaComplianceTestMain
+
+[Sources]
+  FfaComplianceTestMain.c
+  FfaComplianceTest.h
+  FfaComplianceTestVersionCheck.c
+  FfaComplianceTestConduit.c
+  FfaComplianceTestDiscovery.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  ArmSmcLib
+  BaseMemoryLib
+  PrintLib
+  ArmHvcLib
+  ArmLib
+  BaseLib
+  FdtLib
+
+[Guids]
+  gFdtTableGuid

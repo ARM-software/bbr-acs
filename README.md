@@ -12,6 +12,7 @@
 - [Running Standalone SCT](#running-standalone-sct)
 - [Firmware Test Suite (FWTS)](#firmware-test-suite-fwts)
 - [PCIe Option ROM Architecture Audit](docs/PcieOptionRomArchAudit.md)
+- [EBBR FF-A Version Compatibility Application](docs/FfaComplianceTest.md)
 - [Building Standalone FWTS](#building-standalone-fwts)
 - [Run FWTS Binary](#run-fwts-binary)
   - [Running FWTS for Different Recipes](#running-fwts-for-different-recipes)

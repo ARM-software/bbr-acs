@@ -99,9 +99,12 @@ do_build()
         build -a AARCH64 -t GCC5 -p ShellPkg/ShellPkg.dsc
     fi
 
-    # Build the EBBR UEFI dump application.
+    # Build the EBBR UEFI dump and FF-A compliance applications.
     if [[ $BUILD_PLAT = EBBR ]]; then
-        build -a $TARGET_ARCH -t $UEFI_TOOLCHAIN -p ebbr/uefi_app/UefiDump.dsc
+        build -a "$TARGET_ARCH" -t "$UEFI_TOOLCHAIN" \
+            -p ebbr/uefi_app/UefiDump.dsc || return 1
+        build -a "$TARGET_ARCH" -t "$UEFI_TOOLCHAIN" \
+            -p ebbr/uefi_app/FfaComplianceTest/FfaComplianceTest.dsc || return 1
     fi
 
     # Build the SBBR PCIe option ROM architecture audit application.
@@ -129,6 +132,8 @@ do_package ()
     UEFI_BUILD_DIR="$BUILD_PATH/${UEFI_BUILD_MODE}_${UEFI_TOOLCHAIN}/${TARGET_ARCH}"
     CAPSULE_APP="$UEFI_BUILD_DIR/CapsuleApp.efi"
     UEFIDUMP_APP="$UEFI_BUILD_DIR/UefiDump.efi"
+    FFA_BUILD_PATH="$TOP_DIR/$UEFI_PATH/Build/FfaComplianceTest/Default"
+    FFA_COMPLIANCE_TEST_APP="$FFA_BUILD_PATH/${UEFI_BUILD_MODE}_${UEFI_TOOLCHAIN}/${TARGET_ARCH}/FfaComplianceTest.efi"
     PCIE_OPTION_ROM_ARCH_AUDIT_APP="$UEFI_BUILD_DIR/PcieOptionRomArchAudit.efi"
     SHELL_DIR="$TOP_DIR/$UEFI_PATH/Build/Shell/${UEFI_BUILD_MODE}_${UEFI_TOOLCHAIN}/${TARGET_ARCH}"
     SHELL_APP="$SHELL_DIR/ShellPkg/Application/Shell/Shell/$UEFI_BUILD_MODE/Shell.efi"
@@ -161,6 +166,20 @@ do_package ()
             fi
         else
             echo "Error: UefiDump.efi could not be generated. Please check the logs"
+        fi
+
+        if [ -f "$FFA_COMPLIANCE_TEST_APP" ]; then
+            echo "FfaComplianceTest.efi successfully generated at $FFA_COMPLIANCE_TEST_APP"
+            if [ "$BUILD_TYPE" = "F" ]; then
+                sbsign \
+                    --key "$KEYS_DIR/TestDB1.key" \
+                    --cert "$KEYS_DIR/TestDB1.crt" \
+                    "$FFA_COMPLIANCE_TEST_APP" \
+                    --output "$FFA_COMPLIANCE_TEST_APP"
+            fi
+        else
+            echo "Error: FfaComplianceTest.efi could not be generated. Please check the logs"
+            return 1
         fi
     fi
 
