@@ -121,11 +121,13 @@ Shell> fs0:
 FS0:\> FfaComplianceTest.efi
 ```
 
-The application takes no arguments and prints to the UEFI console. Capture with:
-
-```text
-FfaComplianceTest.efi > fs0:\FfaComplianceTest.log
-```
+The application takes no arguments and prints to the UEFI console. It also
+writes byte-oriented text to
+`\acs_results_template\acs_results\uefi_dump\FfaComplianceTest.log`.
+If that path is missing, it reports the fallback on the console and opens
+`FfaComplianceTest.log` in the current working directory. It does not create the
+preferred directory. If the log cannot be opened or a write fails, the checks
+continue with console output; logging errors do not change the compliance result.
 
 Example result:
 

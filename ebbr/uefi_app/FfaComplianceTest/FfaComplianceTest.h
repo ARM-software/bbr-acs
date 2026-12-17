@@ -22,6 +22,9 @@
 
 #define FFA_REQUIRED_CALLER_VERSION  ARM_FFA_CREATE_VERSION (1, 2)
 
+#define FFA_LOG_PATH           L"\\acs_results_template\\acs_results\\uefi_dump\\FfaComplianceTest.log"
+#define FFA_LOG_FALLBACK_PATH  L"FfaComplianceTest.log"
+
 typedef enum {
   FfaConduitNone,
   FfaConduitSmc,
@@ -60,7 +63,7 @@ typedef struct {
   UINT32          Version;
 } FFA_DISCOVERY_INFO;
 
-/** Writes a formatted message to the UEFI console. **/
+/** Writes a formatted message to the UEFI console and the log, if available. **/
 VOID
 FfaComplianceTestLog (
   IN CONST CHAR16  *Format,
