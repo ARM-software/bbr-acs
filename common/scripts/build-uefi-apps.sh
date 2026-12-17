@@ -102,14 +102,14 @@ do_build()
     # Build the EBBR UEFI dump and FF-A compliance applications.
     if [[ $BUILD_PLAT = EBBR ]]; then
         build -a "$TARGET_ARCH" -t "$UEFI_TOOLCHAIN" \
-            -p ebbr/uefi_app/UefiDump.dsc || return 1
+            -p ebbr/uefi_app/UefiDumpTest/UefiDump.dsc || return 1
         build -a "$TARGET_ARCH" -t "$UEFI_TOOLCHAIN" \
             -p ebbr/uefi_app/FfaComplianceTest/FfaComplianceTest.dsc || return 1
     fi
 
     # Build the SBBR PCIe option ROM architecture audit application.
     if [[ $BUILD_PLAT = SBBR ]]; then
-        build -a $TARGET_ARCH -t $UEFI_TOOLCHAIN -p sbbr/uefi_app/PcieOptionRomArchAudit.dsc
+        build -a $TARGET_ARCH -t $UEFI_TOOLCHAIN -p sbbr/uefi_app/PcieoptionRomArchAuditTest/PcieOptionRomArchAudit.dsc
     fi
     popd
 }

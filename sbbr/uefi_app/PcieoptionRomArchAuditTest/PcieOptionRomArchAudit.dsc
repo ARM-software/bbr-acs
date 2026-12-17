@@ -46,16 +46,16 @@
 #
 # Module Name:
 #
-#  UefiDump.dsc
+#  PcieOptionRomArchAudit.dsc
 #
 # Abstract:
 #
-#  This is a build description file used to build the UEFI dump application, which currently dumps the EBBR conformance profiles table.
+#  This is a build description file used to build the PCIe option ROM architecture audit application.
 #--*/
 
 [Defines]
-  PLATFORM_NAME                  = UefiDump
-  PLATFORM_GUID                  = 4fed62c9-b3cc-416e-82e5-0060b6b46a46
+  PLATFORM_NAME                  = PcieOptionRomArchAudit
+  PLATFORM_GUID                  = bd8ba2a4-479a-4f61-82ae-cdc2957b0c11
   PLATFORM_VERSION               = 1.0
   DSC_SPECIFICATION              = 0x00010005
   OUTPUT_DIRECTORY               = Build/MdeModule
@@ -88,4 +88,4 @@
   MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
 
 [Components]
-  ebbr/uefi_app/UefiDump.inf
+  sbbr/uefi_app/PcieoptionRomArchAuditTest/PcieOptionRomArchAudit.inf

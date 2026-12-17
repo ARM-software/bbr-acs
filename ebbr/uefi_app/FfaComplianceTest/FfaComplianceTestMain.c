@@ -23,14 +23,57 @@ Abstract:
 
 #include <Uefi.h>
 
+#include <Library/BaseLib.h>
 #include <Library/PrintLib.h>
+#include <Library/ShellLib.h>
 #include <Library/UefiApplicationEntryPoint.h>
 #include <Library/UefiLib.h>
 
 #include "FfaComplianceTest.h"
 
+STATIC SHELL_FILE_HANDLE  mLogFile = NULL;
+
 /**
-  Writes a formatted message to the UEFI console.
+  Opens the ACS log, falling back to the current directory if the path is missing.
+
+  @retval EFI_SUCCESS  The preferred or fallback log was opened.
+  @return              The file-open error if neither log could be opened.
+**/
+STATIC
+EFI_STATUS
+OpenLogFile (
+  VOID
+  )
+{
+  EFI_STATUS  Status;
+
+  Status = ShellOpenFileByName (
+             FFA_LOG_PATH,
+             &mLogFile,
+             EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE,
+             0
+             );
+  if (Status != EFI_NOT_FOUND) {
+    return Status;
+  }
+
+  Print (
+    L"Unable to open %s: %r. Using %s in the current directory.\n",
+    FFA_LOG_PATH,
+    Status,
+    FFA_LOG_FALLBACK_PATH
+    );
+
+  return ShellOpenFileByName (
+           FFA_LOG_FALLBACK_PATH,
+           &mLogFile,
+           EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE,
+           0
+           );
+}
+
+/**
+  Writes a formatted message to the UEFI console and the log, if available.
 
   @param[in] Format  The Unicode format string.
   @param[in] ...     The format arguments.
@@ -41,13 +84,38 @@ FfaComplianceTestLog (
   ...
   )
 {
-  VA_LIST  Marker;
-  CHAR16   Buffer[1024];
+  VA_LIST     Marker;
+  CHAR16      Buffer[1024];
+  CHAR8       AsciiBuffer[1024];
+  UINTN       Index;
+  UINTN       Size;
+  EFI_STATUS  Status;
 
   VA_START (Marker, Format);
   UnicodeVSPrint (Buffer, sizeof (Buffer), Format, Marker);
   VA_END (Marker);
   Print (L"%s", Buffer);
+
+  if (mLogFile == NULL) {
+    return;
+  }
+
+  // Write byte-oriented text so shell tools do not display UTF-16 NUL bytes.
+  Size = StrLen (Buffer);
+  for (Index = 0; Index < Size; Index++) {
+    AsciiBuffer[Index] = (Buffer[Index] <= 0x7f) ? (CHAR8)Buffer[Index] : '?';
+  }
+
+  Status = ShellWriteFile (mLogFile, &Size, AsciiBuffer);
+  if (!EFI_ERROR (Status) && (Size != Index)) {
+    Status = EFI_DEVICE_ERROR;
+  }
+
+  if (EFI_ERROR (Status)) {
+    Print (L"Unable to write FF-A log: %r. Continuing with console output only.\n", Status);
+    ShellCloseFile (&mLogFile);
+    mLogFile = NULL;
+  }
 }
 
 /** Stable reason names for ACS log collection. **/
@@ -124,6 +192,12 @@ FfaComplianceTestMain (
   (VOID)ImageHandle;
   (VOID)SystemTable;
 
+  Status = OpenLogFile ();
+  if (EFI_ERROR (Status)) {
+    Print (L"Unable to open FF-A log: %r. Continuing with console output only.\n", Status);
+    mLogFile = NULL;
+  }
+
   Status       = EFI_SUCCESS;
   Passed       = 0;
   Failed       = 0;
@@ -177,5 +251,10 @@ FfaComplianceTestMain (
     Inconclusive
     );
   FfaComplianceTestLog (L"FFA_RESULT: %s\n", Result);
+  if (mLogFile != NULL) {
+    ShellCloseFile (&mLogFile);
+    mLogFile = NULL;
+  }
+
   return Status;
 }

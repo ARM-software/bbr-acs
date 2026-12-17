@@ -11,9 +11,9 @@ For every device block that is printed, the app also tries to show:
 
 ## Files
 
-- `sbbr/uefi_app/PcieOptionRomArchAudit.c`
-- `sbbr/uefi_app/PcieOptionRomArchAudit.inf`
-- `sbbr/uefi_app/PcieOptionRomArchAudit.dsc`
+- `sbbr/uefi_app/PcieoptionRomArchAuditTest/PcieOptionRomArchAudit.c`
+- `sbbr/uefi_app/PcieoptionRomArchAuditTest/PcieOptionRomArchAudit.inf`
+- `sbbr/uefi_app/PcieoptionRomArchAuditTest/PcieOptionRomArchAudit.dsc`
 
 ## Build
 
